@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Available Quizzes — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .badge-ended { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+    .badge-live { background: #d1fae5; color: #10b981; border: 1px solid #a7f3d0; }
+    .quiz-item-row { 
+      padding: 24px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; 
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .quiz-item-row:hover { background: #f8fafc; }
+    .quiz-item-row.completed { background: #f0fdf4; border-left: 4px solid #10b981; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <aside class="universal-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <div class="brand-logo">🎓</div>
+        <div class="brand-text">QuizGenie</div>
+      </div>
+      <span class="brand-tag">Student Portal</span>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard-student.html" class="nav-btn">
+        <span class="nav-ico">📊</span> Dashboard
+      </a>
+      <a href="subjects.html" class="nav-btn active">
+        <span class="nav-ico">📖</span> Subjects
+      </a>
+      <a href="notifications.html" class="nav-btn">
+        <span class="nav-ico">🔔</span> Notifications
+      </a>
+      <a href="profile.html" class="nav-btn">
+        <span class="nav-ico">👤</span> My Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar" id="user-avatar-initial">U</div>
+        <div class="info">
+          <div class="name" id="user-display-name-sidebar">Student Name</div>
+          <div class="role">Student</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="master-canvas">
+    <header class="universal-topbar">
+      <div class="topbar-left" style="display: flex; align-items: center; gap: 20px;">
+        <button onclick="history.back()" class="btn btn-secondary btn-sm">← Back</button>
+        <h2 id="subject-title" class="view-title">Subject Assessments</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-secondary" style="color:var(--danger); font-weight:700;" data-logout>Logout</button>
+      </div>
+    </header>
+
+    <div class="view-area">
+      <p class="view-desc">Select an assessment to begin or review your previous attempts.</p>
+
+      <div class="glass-card" style="padding:0; overflow:hidden; background: white; border-radius: 24px; border: 1px solid #f1f5f9; box-shadow: 0 10px 30px rgba(0,0,0,0.02);">
+        <div style="padding:22px 30px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: #fafafa;">
+           <h3 style="margin:0; font-family: var(--font-head); font-size: 1.1rem;">Assignment Queue</h3>
+           <div style="position:relative; width: 300px;">
+              <span style="position:absolute; left:12px; top:8px; color:var(--text-muted); font-size: 0.8rem;">🔍</span>
+              <input type="text" id="qz-search" placeholder="Search test name..." style="width:100%; padding:8px 8px 8px 35px; border-radius:10px; border:1px solid #eef2f6; outline:none; font-size: 0.85rem;">
+           </div>
+        </div>
+        <div id="quiz-list-container">
+          <!-- Dynamic List -->
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="loader-overlay" id="loading-overlay"><div class="loader-spinner"></div></div>
+
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  requireAuth('STUDENT');
+  const user = Session.get();
+  const params = new URLSearchParams(window.location.search);
+  const subject = params.get('subject') || 'General';
+  
+  if (user) {
+    document.getElementById('user-display-name-sidebar').textContent = user.name || user.email;
+    document.getElementById('user-avatar-initial').textContent = (user.name || user.email).charAt(0).toUpperCase();
+    document.getElementById('subject-title').textContent = subject;
+  }
+
+  async function loadQuizzes() {
+    showLoader();
+    try {
+      let all = [];
+      let attempts = [];
+      try {
+        all = await Quiz.getAll();
+        attempts = await Attempt.getAll();
+      } catch(_) {
+        all = MOCK.quizzes;
+        attempts = MOCK.attempts;
+      }
+
+      const filtered = all.filter(q => q.subject === subject);
+      const list = document.getElementById('quiz-list-container');
+      const now = new Date();
+
+      list.innerHTML = filtered.map(q => {
+        const hasAttempted = attempts.find(a => a.quizId === q.id && (a.studentId === user.id || a.studentEmail === user.email));
+        const endTime = q.endTime ? new Date(q.endTime) : null;
+        const isEnded = endTime && now > endTime;
+
+        let btnHtml = '';
+        if (hasAttempted) {
+          btnHtml = `<button class="btn btn-secondary" style="background:#f0fdf4; color:#166534; border:none; cursor:default;">Completed ✅</button>`;
+        } else if (isEnded) {
+          btnHtml = `<button class="btn btn-secondary" disabled style="opacity:0.6;">Closed 🚫</button>`;
+        } else {
+          btnHtml = `<a href="quiz.html?id=${q.id}" class="btn btn-primary" style="text-decoration:none;">Start Attempt →</a>`;
+        }
+
+        return `
+          <div class="quiz-item-row q-row ${hasAttempted ? 'completed' : ''}">
+            <div>
+              <h4 style="margin:0 0 8px 0; font-family: var(--font-head); font-size: 1.1rem;">${q.title}</h4>
+              <div style="font-size:0.85rem; color:var(--text-muted); display:flex; gap:18px; font-weight: 500;">
+                <span title="Duration">⏱ ${q.duration} min</span>
+                <span title="Deadline">📅 ${q.endTime ? formatDate(q.endTime) : 'Open Access'}</span>
+                ${hasAttempted ? `
+                  <span style="color:#059669; font-weight:700;">Score: ${hasAttempted.score}/${hasAttempted.total} (${hasAttempted.percent}%)</span>
+                ` : `
+                  <span class="badge ${isEnded ? 'badge-ended' : 'badge-live'}" style="font-weight: 800; text-transform:uppercase; font-size:0.65rem;">${isEnded ? 'Ended' : 'Live'}</span>
+                `}
+              </div>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('') || '<div style="padding:60px; text-align:center; color:var(--text-muted); font-weight:600;">No assessments found in this subject.</div>';
+
+      initSearch('quiz-list-container', '.q-row', (item) => item.textContent);
+    } finally {
+      hideLoader();
+    }
+  }
+
+  loadQuizzes();
+</script>
+</body>
+</html>

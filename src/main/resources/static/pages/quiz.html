@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attempt Quiz — QuizGenie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    body { background: #f4f7f6; font-family: 'Inter', sans-serif; }
+    .top-header { background: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+    .quiz-title { font-family: 'Outfit', sans-serif; font-size: 1.5rem; color: #1e293b; margin: 0; }
+    .timer { background: #ef4444; color: white; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 1.1rem; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3); }
+    
+    .quiz-layout { display: flex; max-width: 1200px; margin: 30px auto; gap: 30px; padding: 0 20px; align-items: flex-start; }
+    
+    .questions-container { flex: 1; }
+    
+    .question-card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 25px; border: 1px solid #e2e8f0; }
+    .q-number { font-weight: 800; color: var(--primary); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 10px; display: block; }
+    .q-text { font-size: 1.15rem; color: #1e293b; font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
+    
+    .opt-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .opt-label { display: flex; align-items: center; padding: 15px 20px; border: 2px solid #f1f5f9; border-radius: 12px; cursor: pointer; transition: 0.2s; background: white; font-weight: 500; color: #475569; }
+    .opt-label:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .opt-radio { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary); }
+    .opt-label.selected { border-color: var(--primary); background: #eff6ff; color: #1e293b; }
+
+    .sidebar { width: 300px; position: sticky; top: 100px; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #e2e8f0; }
+    .sidebar h4 { margin: 0 0 15px 0; color: #1e293b; font-family: 'Outfit', sans-serif; font-size: 1.2rem; }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 30px; }
+    .nav-btn { width: 100%; aspect-ratio: 1; border-radius: 8px; border: 2px solid #e2e8f0; background: white; color: #64748b; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .nav-btn.answered { background: var(--primary); color: white; border-color: var(--primary); }
+    .nav-btn:hover { border-color: #cbd5e1; }
+    
+    .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #10b981, #059669); color: white; font-weight: 800; font-size: 1.1rem; border: none; border-radius: 12px; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); transition: 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
+
+    /* Overlay for existing attempts */
+    .locked-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.9); z-index: 1000; display: none; align-items: center; justify-content: center; flex-direction: column; color: white; text-align: center; }
+    .locked-card { background: white; padding: 40px; border-radius: 20px; color: #1e293b; max-width: 400px; }
+    .locked-card h2 { font-family: 'Outfit', sans-serif; color: #ef4444; margin: 0 0 15px 0; }
+  </style>
+</head>
+<body>
+
+<div class="locked-overlay" id="locked-overlay">
+  <div class="locked-card">
+    <div style="font-size: 3rem; margin-bottom: 10px;">🛑</div>
+    <h2>Already Attempted</h2>
+    <p style="color: #64748b; margin-bottom: 25px;">You have already submitted this assessment. Multiple attempts are not permitted.</p>
+    <button class="btn btn-primary" style="width: 100%;" onclick="window.location.href='dashboard-student.html'">Return to Dashboard</button>
+  </div>
+</div>
+
+<header class="top-header">
+  <h1 class="quiz-title" id="top-title">Loading Quiz...</h1>
+  <div class="timer" id="quiz-timer">--:--</div>
+</header>
+
+<div class="quiz-layout">
+  <div class="questions-container" id="q-list">
+    <!-- Rendered dynamically -->
+    <div style="text-align: center; padding: 50px; color: #64748b;">Loading questions...</div>
+  </div>
+  
+  <aside class="sidebar">
+    <h4>Questions Overview</h4>
+    <div class="nav-grid" id="nav-grid"></div>
+    
+    <div style="margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 20px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; font-weight: 600; color: #475569;">
+            <span>Answered:</span>
+            <span id="answered-count" style="color: var(--primary);">0</span>
+        </div>
+        <button class="submit-btn" onclick="finish(false)">Submit Assessment</button>
+    </div>
+  </aside>
+</div>
+
+<script src="../js/api.js?v=6"></script>
+<script src="../js/app.js?v=6"></script>
+<script>
+  requireAuth('STUDENT');
+  const user = Session.get();
+  const params = new URLSearchParams(window.location.search);
+  const quizId = params.get('id');
+
+  let quiz = null;
+  let answers = {};
+  let timerInterval = null;
+  let timeLeft = 0;
+
+  async function checkAttemptLimit() {
+      showLoader();
+      try {
+          const attempts = await Attempt.getAll();
+          const alreadyTaken = attempts.some(a => a.quizId === quizId && (a.studentId === user.id || a.studentEmail === user.email));
+          if (alreadyTaken) {
+              document.getElementById('locked-overlay').style.display = 'flex';
+              hideLoader();
+              return true;
+          }
+      } catch(e) {}
+      hideLoader();
+      return false;
+  }
+
+  async function initQuiz() {
+    if (await checkAttemptLimit()) return;
+    
+    showLoader();
+    try {
+      quiz = await Quiz.getById(quizId);
+      if (!quiz) { alert('Quiz not found'); window.location.href='dashboard-student.html'; return; }
+
+      if (!quiz.questions || quiz.questions.length === 0) {
+          document.getElementById('q-list').innerHTML = '<div style="text-align:center; padding:50px;">This assessment has no questions.</div>';
+          return;
+      }
+      
+      document.getElementById('top-title').textContent = quiz.title;
+      timeLeft = quiz.duration * 60;
+      
+      renderAll();
+      startTimer();
+    } finally {
+      hideLoader();
+    }
+  }
+
+  function renderAll() {
+    const list = document.getElementById('q-list');
+    const nav = document.getElementById('nav-grid');
+    
+    list.innerHTML = quiz.questions.map((q, i) => {
+        const qId = q.id || i.toString();
+        return `
+        <div class="question-card" id="q-card-${i}">
+           <span class="q-number">Question ${i + 1}</span>
+           <div class="q-text">${q.questionText}</div>
+           <div class="opt-grid">
+              ${q.options.map(opt => `
+                <label class="opt-label ${answers[qId] === opt ? 'selected' : ''}" id="lbl_${qId}_${btoa(opt).replace(/=/g, '')}">
+                   <input type="radio" class="opt-radio" name="q_${qId}" value="${opt}" 
+                          ${answers[qId] === opt ? 'checked' : ''} 
+                          onchange="pick('${qId}', this.value, ${i})">
+                   ${opt}
+                </label>
+              `).join('')}
+           </div>
+        </div>
+        `;
+    }).join('');
+
+    nav.innerHTML = quiz.questions.map((q, i) => {
+        const qId = q.id || i.toString();
+        return `<button class="nav-btn ${answers[qId] ? 'answered' : ''}" id="nav-btn-${i}" onclick="scrollToQ(${i})">${i + 1}</button>`;
+    }).join('');
+    
+    updateCount();
+  }
+
+  window.pick = function(qId, val, i) {
+      answers[qId] = val;
+      
+      // Update UI for the radio labels
+      const card = document.getElementById(`q-card-${i}`);
+      card.querySelectorAll('.opt-label').forEach(lbl => lbl.classList.remove('selected'));
+      const safeId = btoa(val).replace(/=/g, '');
+      const selectedLbl = document.getElementById(`lbl_${qId}_${safeId}`);
+      if(selectedLbl) selectedLbl.classList.add('selected');
+      
+      // Update sidebar
+      document.getElementById(`nav-btn-${i}`).classList.add('answered');
+      updateCount();
+  }
+
+  function scrollToQ(idx) {
+      const card = document.getElementById(`q-card-${idx}`);
+      if(card) {
+          const y = card.getBoundingClientRect().top + window.scrollY - 100;
+          window.scrollTo({top: y, behavior: 'smooth'});
+      }
+  }
+
+  function updateCount() {
+      document.getElementById('answered-count').textContent = Object.keys(answers).length;
+  }
+
+  function startTimer() {
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      document.getElementById('quiz-timer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if (timeLeft <= 0) { clearInterval(timerInterval); finish(true); }
+    }, 1000);
+  }
+
+  window.finish = async function(isAuto = false) {
+    if (!isAuto && Object.keys(answers).length < quiz.questions.length) {
+        if(!confirm('You have unanswered questions. Are you sure you want to submit?')) return;
+    }
+    
+    if (timerInterval) clearInterval(timerInterval);
+    showLoader();
+    
+    const attemptData = {
+      quizId,
+      quizTitle: quiz.title,
+      studentId: user.id,
+      studentName: user.name,
+      studentEmail: user.email,
+      answers: answers,
+      date: new Date().toISOString()
+    };
+
+    try {
+      const res = await apiFetch('/attempts', { method: 'POST', body: attemptData });
+      
+      showToast(isAuto ? 'Time up! Quiz auto-submitted.' : 'Assessment submitted successfully!', 'success');
+      setTimeout(() => {
+          window.location.href = `student-results.html?id=${res.id || attemptData.id}`;
+      }, 1500);
+    } catch (err) {
+      if (err.message && err.message.includes('409')) {
+         alert('You have already submitted this quiz!');
+      } else {
+         // Fallback to local
+         await Attempt.submit(attemptData);
+         alert('Local vault saved.');
+      }
+      window.location.href = 'dashboard-student.html';
+    }
+  }
+
+  initQuiz();
+</script>
+</body>
+</html>

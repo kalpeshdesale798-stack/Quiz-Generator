@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* Premium Dashboard Styles */
+    .hero-banner {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 40px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 35px;
+      box-shadow: 0 15px 35px rgba(16, 185, 129, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::before {
+      content: ''; position: absolute; top: -50%; right: -10%;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 60%);
+      border-radius: 50%;
+    }
+    .hero-content h2 { margin: 0 0 10px 0; font-family: var(--font-head); font-size: 2.2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .hero-content p { margin: 0 0 25px 0; font-size: 1.05rem; opacity: 0.9; max-width: 500px; line-height: 1.5; }
+    
+    .btn-white {
+      background: white; color: #059669; border: none; padding: 12px 28px;
+      border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1); transition: all 0.3s;
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    }
+    .btn-white:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(0,0,0,0.15); }
+    
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 35px; }
+    
+    .stat-card-pro { 
+      background: white; border-radius: 20px; padding: 25px; border: 1px solid rgba(16, 185, 129, 0.1);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.03); display: flex; justify-content: space-between; align-items: center; 
+      transition: all 0.3s; position: relative; overflow: hidden;
+    }
+    .stat-card-pro:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); }
+    .stat-card-pro::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    }
+    .stat-card-pro:nth-child(1)::after { background: linear-gradient(90deg, #10b981, #34d399); }
+    .stat-card-pro:nth-child(2)::after { background: linear-gradient(90deg, #6366f1, #818cf8); }
+    .stat-card-pro:nth-child(3)::after { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .stat-card-pro:nth-child(4)::after { background: linear-gradient(90deg, #ec4899, #f472b6); }
+    
+    .stat-info { display: flex; flex-direction: column; gap: 6px; }
+    .stat-lbl { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 2.2rem; font-weight: 800; color: var(--text-main); font-family: var(--font-head); line-height: 1; }
+    .stat-ico { width: 55px; height: 55px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
+    
+    .dash-grid-split { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+    
+    .glass-card { background: white; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.04); border: 1px solid rgba(16, 185, 129, 0.08); overflow: hidden; padding: 0; }
+    .card-head { padding: 25px 30px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+    .card-head h3 { margin: 0; font-family: var(--font-head); font-size: 1.25rem; font-weight: 800; color: #1e293b; }
+    
+    .quiz-list { padding: 20px 30px; display: flex; flex-direction: column; gap: 15px; max-height: 400px; overflow-y: auto; }
+    .q-item { 
+        display: flex; justify-content: space-between; align-items: center; 
+        padding: 20px; border-radius: 16px; border: 1px solid #f1f5f9; background: #fafafa; transition: all 0.2s;
+    }
+    .q-item:hover { border-color: #a7f3d0; background: #f0fdf4; transform: translateX(5px); }
+    
+    .q-icon { width: 44px; height: 44px; border-radius: 12px; background: #eef2ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    
+    .act-score { font-weight: 800; padding: 6px 14px; border-radius: 10px; font-size: 0.85rem; font-family: var(--font-head); }
+    .score-high { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .score-med { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+    .score-low { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    .insight-card {
+      background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+      border-radius: 20px; border: 1px solid #e2e8f0; padding: 25px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.03); position: relative; overflow: hidden; margin-bottom: 20px;
+    }
+    .insight-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #10b981; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- SIDEBAR -->
+  <aside class="universal-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <div class="brand-logo" style="background: #10b981; border-radius: 50%;">🎓</div>
+        <div class="brand-text" style="color: #059669;">QuizGenie</div>
+      </div>
+      <span class="brand-tag">Student Portal</span>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard-student.html" class="nav-btn active"><span class="nav-ico">📊</span> Dashboard</a>
+      <a href="subjects.html" class="nav-btn"><span class="nav-ico">📖</span> Subjects</a>
+      <a href="notifications.html" class="nav-btn"><span class="nav-ico">🔔</span> Notifications</a>
+      <a href="profile.html" class="nav-btn"><span class="nav-ico">👤</span> Profile</a>
+    </nav>
+
+    <div style="flex-grow: 1;"></div>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar" id="side-user-avatar" style="background: #10b981;">S</div>
+        <div class="info">
+          <div class="name" id="side-user-name">Student</div>
+          <div class="role">Student</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="master-canvas">
+    <header class="universal-topbar">
+      <div class="topbar-left" style="width: 380px; position: relative;">
+        <span style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8;">🔍</span>
+        <input type="text" placeholder="Search curriculum..." style="width: 100%; padding: 12px 15px 12px 45px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; outline: none; font-family: var(--font-main); font-size: 0.9rem;">
+      </div>
+      <div class="topbar-right" style="display: flex; gap: 24px; align-items: center;">
+        <div style="font-size: 1.3rem; cursor: pointer; position: relative; color: #64748b;" onclick="window.location.href='notifications.html'">🔔<span id="notif-badge-top" style="position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background: #ef4444; border-radius: 50%; border: 2px solid white; display: none;"></span></div>
+        <div style="display: flex; align-items: center; gap: 12px; background: white; padding: 6px 14px 6px 6px; border-radius: 50px; border: 1px solid #e2e8f0; cursor: pointer;" onclick="window.location.href='profile.html'">
+            <div class="avatar" style="background: linear-gradient(135deg, #10b981, #34d399); width: 34px; height: 34px; font-size: 1rem; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(16,185,129,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;" id="top-user-avatar">S</div>
+            <span style="font-weight: 700; font-size: 0.9rem; color: #1e293b;" id="top-user-name">Student User</span>
+            <button class="btn" style="background: transparent; padding: 0 0 0 8px; margin-left: 8px; border-left: 1px solid #e2e8f0; color: #ef4444; font-weight: 700; font-size: 0.85rem;" data-logout>Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="view-area">
+      <!-- HERO BANNER -->
+      <div class="hero-banner">
+        <div class="hero-content">
+          <h2 id="greeting-text">Welcome back, Student!</h2>
+          <p id="hero-subtext">You have <strong id="hero-live-count">0</strong> new assessments pending. Stay on top of your curriculum and aim for the best scores!</p>
+          <a href="subjects.html" class="btn-white">
+            <span style="font-size: 1.2rem;">📚</span> Browse Curriculum
+          </a>
+        </div>
+        <div style="font-size: 8rem; opacity: 0.2; transform: rotate(-15deg);">🚀</div>
+      </div>
+
+      <!-- STATS GRID -->
+      <div class="stats-grid">
+        <div class="stat-card-pro">
+          <div class="stat-info">
+            <span class="stat-lbl">Completed Assessments</span>
+            <span class="stat-val" id="stat-completed">0</span>
+            <span style="font-size: 0.8rem; color: #10b981; font-weight: 700; margin-top: 5px;">🔥 Great streak!</span>
+          </div>
+          <div class="stat-ico" style="background: #ecfdf5; color: #10b981;">📝</div>
+        </div>
+        <div class="stat-card-pro">
+          <div class="stat-info">
+            <span class="stat-lbl">Average Score</span>
+            <span class="stat-val" id="stat-avg">0%</span>
+            <span style="font-size: 0.8rem; color: #6366f1; font-weight: 700; margin-top: 5px;">📈 Overall performance</span>
+          </div>
+          <div class="stat-ico" style="background: #eef2ff; color: #6366f1;">🎯</div>
+        </div>
+        <div class="stat-card-pro">
+          <div class="stat-info">
+            <span class="stat-lbl">Highest Grade</span>
+            <span class="stat-val" id="stat-high">0%</span>
+            <span style="font-size: 0.8rem; color: #f59e0b; font-weight: 700; margin-top: 5px;">⭐ Personal best</span>
+          </div>
+          <div class="stat-ico" style="background: #fffbeb; color: #f59e0b;">🏆</div>
+        </div>
+        <div class="stat-card-pro">
+          <div class="stat-info">
+            <span class="stat-lbl">Pending Assessments</span>
+            <span class="stat-val" id="stat-pending">0</span>
+            <span style="font-size: 0.8rem; color: #ec4899; font-weight: 700; margin-top: 5px;">⏰ Needs attention</span>
+          </div>
+          <div class="stat-ico" style="background: #fdf2f8; color: #ec4899;">⏳</div>
+        </div>
+      </div>
+
+      <!-- MAIN SPLIT -->
+      <div class="dash-grid-split">
+        <!-- PENDING QUIZZES -->
+        <div class="glass-card">
+          <div class="card-head">
+            <h3>Active & Upcoming Quizzes</h3>
+            <button class="btn" style="background: #f1f5f9; color: #475569; padding: 8px 16px; border-radius: 10px; font-size: 0.85rem;" onclick="window.location.href='subjects.html'">View Library</button>
+          </div>
+          <div class="quiz-list" id="pending-list">
+             <div style="padding: 50px; text-align: center; color: var(--text-muted);">
+               <div style="animation: spin 1s linear infinite; display: inline-block; width: 30px; height: 30px; border: 3px solid #e2e8f0; border-top-color: #10b981; border-radius: 50%;"></div>
+             </div>
+          </div>
+        </div>
+
+        <!-- RECENT PERFORMANCE & INSIGHTS -->
+        <div>
+           <div class="insight-card">
+              <h4 style="margin: 0 0 10px 0; font-family: var(--font-head); font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 8px;">🤖 Learning Insight</h4>
+              <p style="font-size: 0.9rem; color: #475569; line-height: 1.6; margin: 0;" id="ai-insight-text">
+                 Analyzing your performance history...
+              </p>
+           </div>
+           
+           <div class="glass-card">
+              <div class="card-head">
+                <h3>Recent Results</h3>
+              </div>
+              <div class="quiz-list" id="recent-results" style="max-height: 250px;">
+                 <!-- JS populated -->
+              </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  requireAuth('STUDENT');
+  const user = Session.get();
+  
+  if (user) {
+    const initial = (user.name || 'S')[0].toUpperCase();
+    document.getElementById('side-user-name').textContent = user.name || 'Student';
+    document.getElementById('side-user-avatar').textContent = initial;
+    
+    const topAvatar = document.getElementById('top-user-avatar');
+    if (topAvatar) topAvatar.textContent = initial;
+    document.getElementById('top-user-name').textContent = user.name || 'Student';
+
+    const h = new Date().getHours();
+    let g = "Good Morning";
+    if (h >= 12 && h < 17) g = "Good Afternoon";
+    else if (h >= 17) g = "Good Evening";
+    document.getElementById('greeting-text').textContent = `${g}, ${user.name ? user.name.split(' ')[0] : 'Student'}!`;
+  }
+
+  function getScoreClass(percent) {
+     if (percent >= 80) return 'score-high';
+     if (percent >= 60) return 'score-med';
+     return 'score-low';
+  }
+
+  function timeAgoDiff(dateStr) {
+     if (!dateStr) return 'Recently';
+     const diff = Date.now() - new Date(dateStr).getTime();
+     const mins = Math.floor(diff / 60000);
+     if (mins < 1) return 'Just now';
+     if (mins < 60) return `${mins}m ago`;
+     const hrs = Math.floor(mins / 60);
+     if (hrs < 24) return `${hrs}h ago`;
+     return new Date(dateStr).toLocaleDateString();
+  }
+
+  async function loadDashboardData() {
+    try {
+      let allQuizzes = [], allAttempts = [];
+      try { allQuizzes = await Quiz.getAll(); } catch(e) { allQuizzes = MOCK.quizzes || []; }
+      try { allAttempts = await Attempt.getAll(); } catch(e) { allAttempts = MOCK.attempts || []; }
+
+      // Filter attempts specific to this student
+      const myAttempts = allAttempts.filter(a => a.studentId === user.id || a.studentEmail === user.email);
+      const myAttemptedQuizIds = myAttempts.map(a => a.quizId);
+
+      // Pending Quizzes
+      const now = new Date();
+      let pendingQuizzes = allQuizzes.filter(q => {
+          if (myAttemptedQuizIds.includes(q.id)) return false; // Already done
+          if (!q.startTime || !q.duration) return true; // Available anytime
+          const start = new Date(q.startTime);
+          const end = new Date(start.getTime() + q.duration * 60000);
+          return now <= end; // Hasn't expired yet
+      });
+
+      // Stats
+      const totalComp = myAttempts.length;
+      const avgScore = totalComp > 0 ? Math.round(myAttempts.reduce((s, a) => s + (a.percent||0), 0) / totalComp) : 0;
+      const highScore = totalComp > 0 ? Math.max(...myAttempts.map(a => a.percent||0)) : 0;
+
+      animateValue('stat-completed', 0, totalComp, 1000);
+      animateValue('stat-pending', 0, pendingQuizzes.length, 1000);
+      document.getElementById('stat-avg').textContent = avgScore + '%';
+      document.getElementById('stat-high').textContent = highScore + '%';
+      document.getElementById('hero-live-count').textContent = pendingQuizzes.length;
+
+      // Pending List render
+      const pendingListEl = document.getElementById('pending-list');
+      if (pendingQuizzes.length === 0) {
+          pendingListEl.innerHTML = `
+            <div style="padding: 40px; text-align:center; color: var(--text-muted); display:flex; flex-direction:column; align-items:center;">
+               <div style="font-size: 3rem; margin-bottom: 10px; opacity: 0.5;">🎉</div>
+               <h4 style="margin: 0; color: #1e293b;">You're all caught up!</h4>
+               <p style="margin: 5px 0 0 0; font-size: 0.9rem;">No pending quizzes right now.</p>
+            </div>`;
+      } else {
+          // Sort by start date ascending
+          pendingQuizzes.sort((a,b) => new Date(a.startTime||0) - new Date(b.startTime||0));
+          pendingListEl.innerHTML = pendingQuizzes.map(q => {
+             const start = q.startTime ? new Date(q.startTime) : null;
+             const isLive = start && now >= start;
+             let timeText = isLive ? `<span style="color:#059669; font-weight:700;">Live Now</span>` : start ? `Starts ${start.toLocaleString()}` : 'Available anytime';
+             
+             return `
+              <div class="q-item">
+                  <div style="display:flex; align-items:center; gap:16px;">
+                     <div class="q-icon" style="background: #f0fdf4; color: #10b981;">📝</div>
+                     <div>
+                        <div style="font-weight: 800; font-size: 1.05rem; color: #1e293b; margin-bottom: 4px;">${q.title}</div>
+                        <div style="font-size: 0.85rem; color: #64748b;">${q.subject || 'General'} • ${q.duration || 30} Mins</div>
+                     </div>
+                  </div>
+                  <div style="text-align: right;">
+                     <div style="font-size: 0.8rem; margin-bottom: 8px;">${timeText}</div>
+                     ${isLive || !start ? `<button class="btn btn-primary" style="padding: 6px 16px; border-radius: 8px; font-size: 0.85rem;" onclick="window.location.href='quiz.html?id=${q.id}'">Start Quiz</button>` : `<button class="btn btn-secondary" style="padding: 6px 16px; border-radius: 8px; font-size: 0.85rem;" disabled>Locked</button>`}
+                  </div>
+              </div>
+             `;
+          }).join('');
+      }
+
+      // Recent Results Render
+      const recentListEl = document.getElementById('recent-results');
+      if (myAttempts.length === 0) {
+          recentListEl.innerHTML = `<div style="padding: 20px; text-align:center; color: #94a3b8; font-size: 0.9rem;">Complete a quiz to see results here.</div>`;
+      } else {
+          const sorted = myAttempts.sort((a,b) => new Date(b.date||0) - new Date(a.date||0)).slice(0, 5);
+          recentListEl.innerHTML = sorted.map(a => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding: 10px 0; border-bottom: 1px solid #f1f5f9;">
+                 <div>
+                    <div style="font-weight: 700; color: #1e293b; font-size: 0.9rem;">${a.quizTitle}</div>
+                    <div style="font-size: 0.75rem; color: #94a3b8;">${timeAgoDiff(a.date)}</div>
+                 </div>
+                 <div class="act-score ${getScoreClass(a.percent)}">${a.percent}%</div>
+              </div>
+          `).join('');
+      }
+
+      // Dynamic Insight
+      const insightEl = document.getElementById('ai-insight-text');
+      if (totalComp === 0) {
+          insightEl.innerHTML = "Take your first assessment to unlock personalized AI feedback!";
+      } else if (avgScore >= 80) {
+          insightEl.innerHTML = "You're consistently performing in the top percentile. Keep up the excellent work!";
+      } else if (avgScore >= 60) {
+          insightEl.innerHTML = "You have a solid foundation, but there's room to improve. Review the topics where you scored lower.";
+      } else {
+          insightEl.innerHTML = "Consider focusing more deeply on the foundational concepts before attempting advanced topics.";
+      }
+
+    } catch(err) {
+      console.error(err);
+      showToast('Error loading data', 'error');
+    }
+  }
+
+  function animateValue(id, start, end, duration) {
+      if (start === end) { document.getElementById(id).textContent = end; return; }
+      const obj = document.getElementById(id);
+      let startTimestamp = null;
+      const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          obj.innerHTML = Math.floor(progress * (end - start) + start);
+          if (progress < 1) { window.requestAnimationFrame(step); }
+      };
+      window.requestAnimationFrame(step);
+  }
+
+  loadDashboardData();
+  setInterval(() => loadDashboardData(), 30000);
+
+</script>
+</body>
+</html>

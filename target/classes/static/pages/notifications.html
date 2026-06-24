@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .notif-card {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 20px 24px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: default;
+      transition: background 0.18s;
+    }
+    .notif-card:hover { background: #f8fafc; }
+    .notif-card:last-child { border-bottom: none; }
+    .notif-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-title { font-weight: 700; color: #1e293b; font-size: 0.95rem; line-height: 1.4; }
+    .notif-desc { font-size: 0.82rem; color: #64748b; font-weight: 500; margin-top: 4px; line-height: 1.5; }
+    .notif-time { font-size: 0.75rem; color: #94a3b8; font-weight: 600; margin-top: 6px; }
+    .notif-badge {
+      flex-shrink: 0;
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .notif-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .notif-link:hover { opacity: 0.8; }
+    .filter-tabs { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .filter-tab {
+      padding: 8px 18px; border-radius: 20px; font-size: 0.82rem;
+      font-weight: 700; cursor: pointer; border: none; transition: all 0.2s;
+      font-family: var(--font-main);
+    }
+    .filter-tab.active { background: var(--primary); color: white; }
+    .filter-tab:not(.active) { background: #f1f5f9; color: #64748b; }
+    .filter-tab:not(.active):hover { background: #e2e8f0; }
+    .notif-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .unread-badge { background: #ef4444; color: white; border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <aside class="universal-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <div class="brand-logo" style="background: linear-gradient(135deg, var(--primary), #818cf8);">✨</div>
+        <div class="brand-text">QuizGenie</div>
+      </div>
+      <span class="brand-tag">Student Portal</span>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard-student.html" class="nav-btn"><span class="nav-ico">📊</span> Dashboard</a>
+      <a href="subjects.html" class="nav-btn"><span class="nav-ico">📖</span> Subjects</a>
+      <a href="notifications.html" class="nav-btn active"><span class="nav-ico">🔔</span> Notifications</a>
+      <a href="profile.html" class="nav-btn"><span class="nav-ico">👤</span> My Profile</a>
+    </nav>
+
+    <div style="flex-grow: 1;"></div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar" id="user-avatar-initial">U</div>
+        <div class="info">
+          <div class="name" id="user-display-name-sidebar">Student Name</div>
+          <div class="role">Student</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="master-canvas">
+    <header class="universal-topbar">
+      <div class="topbar-left">
+        <h2 class="view-title">Notifications</h2>
+      </div>
+      <div class="topbar-right" style="display:flex; gap:12px; align-items:center;">
+        <button class="btn btn-secondary" id="mark-all-btn" style="font-size:0.85rem;">Mark all read</button>
+        <button class="btn btn-secondary" style="color:var(--danger); font-weight:700;" data-logout>Logout</button>
+      </div>
+    </header>
+
+    <div class="view-area">
+      <p class="view-desc">Stay updated with quiz activity, deadlines, and account events.</p>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="quiz">🆕 New Quizzes</button>
+        <button class="filter-tab" data-filter="deadline">⏰ Deadlines</button>
+        <button class="filter-tab" data-filter="account">👤 Account</button>
+      </div>
+
+      <!-- Notification Count Header -->
+      <div class="notif-header">
+        <span style="font-weight:700; color:#1e293b; font-size:0.95rem;" id="notif-count-label">Loading...</span>
+        <span class="unread-badge" id="unread-count" style="display:none;">0 unread</span>
+      </div>
+
+      <!-- Notification Feed -->
+      <div class="glass-card" id="notifications-container" style="padding:0; overflow:hidden; background: white; border-radius: 20px; border: 1px solid #f1f5f9;">
+        <div style="padding:60px; text-align:center; color:var(--text-muted); font-weight: 600;">Loading real-time notifications...</div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  requireAuth('STUDENT');
+  const user = Session.get();
+  if (user) {
+    document.getElementById('user-display-name-sidebar').textContent = user.name || user.email;
+    document.getElementById('user-avatar-initial').textContent = (user.name || user.email).charAt(0).toUpperCase();
+  }
+
+  // ── Notification Store ─────────────────────────────────────
+  const NotifStore = {
+    KEY: 'cqg_notifications',
+    getAll: () => JSON.parse(localStorage.getItem('cqg_notifications') || '[]'),
+    save: (notifs) => localStorage.setItem('cqg_notifications', JSON.stringify(notifs)),
+    push: (notif) => {
+      const list = NotifStore.getAll();
+      const exists = list.find(n => n.id === notif.id);
+      if (!exists) {
+        list.unshift({ ...notif, read: false, time: notif.time || new Date().toISOString() });
+        NotifStore.save(list);
+      }
+    },
+    markAllRead: () => {
+      const list = NotifStore.getAll().map(n => ({ ...n, read: true }));
+      NotifStore.save(list);
+    }
+  };
+
+  let allNotifications = [];
+  let currentFilter = 'all';
+
+  // ── Time Formatting ─────────────────────────────────────────
+  function timeAgo(isoStr) {
+    if (!isoStr) return 'recently';
+    const diff = Date.now() - new Date(isoStr).getTime();
+    const m = Math.floor(diff / 60000);
+    const h = Math.floor(m / 60);
+    const d = Math.floor(h / 24);
+    if (m < 1) return 'Just now';
+    if (m < 60) return `${m} min ago`;
+    if (h < 24) return `${h} hr ago`;
+    if (d < 7) return `${d} day${d > 1 ? 's' : ''} ago`;
+    return new Date(isoStr).toLocaleDateString();
+  }
+
+  // ── Build Notifications from Quizzes ─────────────────────────
+  async function buildNotifications() {
+    let quizzes = [];
+    let attempts = [];
+    try {
+      quizzes = await Quiz.getAll();
+      attempts = await Attempt.getAll();
+    } catch(_) {
+      quizzes = (typeof MOCK !== 'undefined') ? MOCK.quizzes : [];
+      attempts = (typeof MOCK !== 'undefined') ? MOCK.attempts : [];
+    }
+
+    const myAttempts = attempts.filter(a => a.studentId === user.id || a.studentEmail === user.email);
+    const attemptedIds = new Set(myAttempts.map(a => a.quizId));
+
+    // 1. New Quiz Notifications
+    quizzes.forEach(q => {
+      NotifStore.push({
+        id: `quiz_created_${q.id}`,
+        type: 'quiz',
+        icon: '📚',
+        iconBg: '#eef2ff',
+        iconColor: '#6366f1',
+        title: `New Quiz in ${q.subject || 'General'}`,
+        desc: `Teacher added "<strong>${q.title || 'Untitled'}</strong>" — ${q.duration || 30} min quiz is now available for you to attempt.`,
+        action: { label: 'Attempt Now →', href: `quiz.html?id=${encodeURIComponent(q.id)}`, color: '#6366f1', bg: '#eef2ff' },
+        time: q.createdAt || new Date(Date.now() - 86400000).toISOString()
+      });
+    });
+
+    // 2. Deadline Alert: quiz with a deadline field within next 24 hrs not yet attempted
+    const now = Date.now();
+    quizzes.forEach(q => {
+      if (q.deadline && !attemptedIds.has(q.id)) {
+        const deadlineMs = new Date(q.deadline).getTime();
+        const hoursLeft = (deadlineMs - now) / 3600000;
+        if (hoursLeft > 0 && hoursLeft <= 24) {
+          NotifStore.push({
+            id: `deadline_${q.id}`,
+            type: 'deadline',
+            icon: '⏰',
+            iconBg: '#fffbeb',
+            iconColor: '#f59e0b',
+            title: `Quiz Deadline Alert! — ${q.subject || 'General'}`,
+            desc: `"<strong>${q.title}</strong>" is ending in <strong>${Math.ceil(hoursLeft)} hour(s)</strong>. Please attempt it before it's too late!`,
+            action: { label: 'Attempt Now →', href: `quiz.html?id=${encodeURIComponent(q.id)}`, color: '#f59e0b', bg: '#fffbeb' },
+            time: new Date().toISOString()
+          });
+        }
+      }
+    });
+
+    // 3. Account notifications from local store (profile updates etc.)
+    // These are pushed externally by profile.html when user saves profile
+
+    // Load final merged list
+    allNotifications = NotifStore.getAll();
+
+    renderNotifications(currentFilter);
+  }
+
+  // ── Render ─────────────────────────────────────────────────
+  function renderNotifications(filter) {
+    const container = document.getElementById('notifications-container');
+    const countLabel = document.getElementById('notif-count-label');
+    const unreadBadge = document.getElementById('unread-count');
+
+    const filtered = filter === 'all' ? allNotifications : allNotifications.filter(n => n.type === filter);
+    const unreadCount = allNotifications.filter(n => !n.read).length;
+
+    if (unreadCount > 0) {
+      unreadBadge.style.display = 'inline';
+      unreadBadge.textContent = `${unreadCount} unread`;
+    } else {
+      unreadBadge.style.display = 'none';
+    }
+
+    countLabel.textContent = `${filtered.length} notification${filtered.length !== 1 ? 's' : ''}`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="padding:60px; text-align:center; color:var(--text-muted); font-weight: 600; font-size: 0.95rem;">
+        <div style="font-size:2.5rem; margin-bottom: 12px;">🔕</div>
+        No notifications in this category yet.
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(n => {
+      let actionLabel = n.action ? n.action.label : '';
+      let actionHref = n.action ? n.action.href : '';
+      let actionColor = n.action ? n.action.color : '';
+      let actionBg = n.action ? n.action.bg : '';
+
+      if (n.id.startsWith('quiz_created_') || n.id.startsWith('deadline_')) {
+          const qId = n.id.replace('quiz_created_', '').replace('deadline_', '');
+          if (typeof attemptedIds !== 'undefined' && attemptedIds.has(qId)) {
+              actionLabel = 'View Result →';
+              actionColor = '#10b981';
+              actionBg = '#f0fdf4';
+              // Find the attempt id to link to student-results
+              const myAtt = attempts.find(a => a.quizId === qId && (a.studentId === user.id || a.studentEmail === user.email));
+              if (myAtt) {
+                 actionHref = `student-results.html?id=${encodeURIComponent(myAtt.id)}`;
+              }
+          }
+      }
+
+      const actionBtn = n.action ? `<a href="${actionHref}" class="notif-link" style="background:${actionBg}; color:${actionColor};" onclick="event.stopPropagation();">${actionLabel}</a>` : '';
+      const unreadDot = !n.read ? `<div style="width:8px; height:8px; background: #6366f1; border-radius:50%; flex-shrink: 0; margin-top: 6px;"></div>` : `<div style="width:8px;flex-shrink:0;"></div>`;
+
+      const typeColor = { quiz: '#6366f1', deadline: '#f59e0b', account: '#10b981' };
+      const typeLabel = { quiz: 'New Quiz', deadline: '⚠️ Deadline', account: 'Account' };
+      const badgeBg = { quiz: '#eef2ff', deadline: '#fffbeb', account: '#f0fdf4' };
+
+      return `
+        <div class="notif-card" style="${!n.read ? 'background: #fafbff;' : ''}">
+          ${unreadDot}
+          <div class="notif-icon" style="background:${n.iconBg}; color:${n.iconColor};">${n.icon}</div>
+          <div class="notif-body">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap: 10px;">
+              <div class="notif-title">${n.title}</div>
+              <span class="notif-badge" style="background:${badgeBg[n.type] || '#f1f5f9'}; color:${typeColor[n.type] || '#64748b'};">${typeLabel[n.type] || n.type}</span>
+            </div>
+            <div class="notif-desc">${n.desc}</div>
+            ${actionBtn}
+            <div class="notif-time">${timeAgo(n.time)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ── Filter Tabs ─────────────────────────────────────────────
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentFilter = tab.dataset.filter;
+      renderNotifications(currentFilter);
+    });
+  });
+
+  // ── Mark All Read ─────────────────────────────────────────
+  document.getElementById('mark-all-btn').addEventListener('click', () => {
+    NotifStore.markAllRead();
+    allNotifications = NotifStore.getAll();
+    renderNotifications(currentFilter);
+  });
+
+  // ── Welcome Notification (first time) ─────────────────────
+  NotifStore.push({
+    id: 'welcome_001',
+    type: 'account',
+    icon: '🎉',
+    iconBg: '#f0fdf4',
+    iconColor: '#10b981',
+    title: 'Welcome to QuizGenie Student Portal!',
+    desc: 'Your learning journey begins here. Explore available quizzes in the <strong>Subjects</strong> tab and start attempting assessments.',
+    action: { label: 'Explore Subjects →', href: 'subjects.html', color: '#10b981', bg: '#f0fdf4' },
+    time: user ? (user.createdAt || new Date(Date.now() - 7 * 86400000).toISOString()) : new Date().toISOString()
+  });
+
+  buildNotifications();
+</script>
+</body>
+</html>

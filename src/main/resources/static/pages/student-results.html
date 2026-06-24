@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Performances — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .table-container { background: white; border-radius: 16px; overflow: hidden; border: 1px solid #f1f5f9; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { background: #f8fafc; padding: 18px 25px; font-size: 0.75rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+    td { padding: 18px 25px; border-top: 1px solid #f1f5f9; font-size: 0.9rem; }
+    .stat-mini-card { background: white; padding: 25px; border-radius: 20px; border: 1px solid #f1f5f9; box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+    select { padding: 10px 15px; border-radius: 10px; border: 1px solid #eef2f6; font-family: var(--font-main); outline: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <aside class="universal-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <div class="brand-logo">🎓</div>
+        <div class="brand-text">QuizGenie</div>
+      </div>
+      <span class="brand-tag">Teacher Portal</span>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard-teacher.html" class="nav-btn">
+        <span class="nav-ico">🏠</span> Dashboard
+      </a>
+      <a href="manage-quizzes.html" class="nav-btn">
+        <span class="nav-ico">📚</span> My Quizzes
+      </a>
+      <a href="create-quiz.html" class="nav-btn">
+        <span class="nav-ico">✨</span> Create New Quiz
+      </a>
+      <a href="results.html" class="nav-btn active">
+        <span class="nav-ico">📊</span> Quiz Results
+      </a>
+      <a href="profile.html" class="nav-btn">
+        <span class="nav-ico">👤</span> Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar" id="user-avatar-initial">T</div>
+        <div class="info">
+          <div class="name" id="user-display-name-sidebar">Teacher Name</div>
+          <div class="role">Teacher</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="master-canvas">
+    <header class="universal-topbar">
+      <div class="topbar-left" style="display: flex; align-items: center; gap: 20px;">
+        <button onclick="history.back()" class="btn btn-secondary btn-sm">← Back</button>
+        <h2 class="view-title">Batch Performances</h2>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-secondary" style="color:var(--danger); font-weight:700;" data-logout>Logout</button>
+      </div>
+    </header>
+
+    <div class="view-area">
+      <p class="view-desc">Detailed breakdown of student attempts and statistical insights.</p>
+
+      <div class="stats-grid" style="margin-bottom: 40px; grid-template-columns: repeat(4, 1fr);">
+         <div class="stat-mini-card">
+            <div style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px;">Unique Students</div>
+            <div id="stat-students" style="font-size: 1.5rem; font-weight: 800; color: #1e293b;">0</div>
+         </div>
+         <div class="stat-mini-card">
+            <div style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px;">Total Attempts</div>
+            <div id="stat-attempts" style="font-size: 1.5rem; font-weight: 800; color: #1e293b;">0</div>
+         </div>
+         <div class="stat-mini-card">
+            <div style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px;">Class Average</div>
+            <div id="stat-avg" style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">0%</div>
+         </div>
+         <div class="stat-mini-card">
+            <div style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px;">Top Score</div>
+            <div id="stat-top" style="font-size: 1.5rem; font-weight: 800; color: #10b981;">0%</div>
+         </div>
+      </div>
+
+      <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+         <div style="position:relative; width: 350px;">
+            <span style="position:absolute; left:12px; top:12px; color:var(--text-muted);">🔍</span>
+            <input type="text" id="res-search" placeholder="Filter by student name..." style="width:100%; padding:12px 12px 12px 40px; border-radius:12px; border:1px solid #f1f5f9; outline:none;">
+         </div>
+         <select id="quiz-filter">
+            <option value="">All Assessments</option>
+         </select>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Quiz Topic</th>
+              <th>Score</th>
+              <th>Percentage</th>
+              <th>Grade</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <!-- JS Populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="loader-overlay" id="loading-overlay"><div class="loader-spinner"></div></div>
+
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  requireAuth('TEACHER');
+  let allAttempts = [];
+  const user = Session.get();
+
+  if (user) {
+    document.getElementById('user-display-name-sidebar').textContent = user.name || user.email;
+    document.getElementById('user-avatar-initial').textContent = (user.name || user.email).charAt(0).toUpperCase();
+  }
+
+  async function load() {
+    showLoader();
+    try {
+      let quizzes = [];
+      try { 
+        allAttempts = await Attempt.getAll(); 
+        quizzes = await Quiz.getAll(); 
+      } catch(_) { 
+        allAttempts = MOCK.attempts; 
+        quizzes = MOCK.quizzes; 
+      }
+
+      const filter = document.getElementById('quiz-filter');
+      quizzes.forEach(q => {
+        const opt = document.createElement('option');
+        opt.value = q.id;
+        opt.textContent = q.title;
+        filter.appendChild(opt);
+      });
+
+      updateStats(allAttempts);
+      render(allAttempts);
+
+      document.getElementById('res-search').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = allAttempts.filter(a => (a.studentName || '').toLowerCase().includes(term));
+        render(filtered);
+      });
+
+      document.getElementById('quiz-filter').addEventListener('change', (e) => {
+        const val = e.target.value;
+        const filtered = val ? allAttempts.filter(a => a.quizId === val) : allAttempts;
+        updateStats(filtered);
+        render(filtered);
+      });
+
+    } finally { hideLoader(); }
+  }
+
+  function updateStats(attempts) {
+    const uniqueStudents = new Set(attempts.map(a => a.studentId || a.studentName || a.studentEmail)).size;
+    const scores = attempts.map(a => a.percent);
+    document.getElementById('stat-students').textContent = uniqueStudents;
+    document.getElementById('stat-attempts').textContent = attempts.length;
+    document.getElementById('stat-avg').textContent = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) + '%' : '—';
+    document.getElementById('stat-top').textContent = scores.length ? Math.max(...scores) + '%' : '—';
+  }
+
+  function render(attempts) {
+    const tbody = document.getElementById('results-tbody');
+    if (!attempts.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:5rem;color:var(--text-muted); font-weight: 600;">No results matching the filter.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = attempts.map((a, i) => {
+        const grade = (a.percent >= 80) ? {color:'#166534', bg:'#dcfce7', label:'Excellent'} :
+                      (a.percent >= 60) ? {color:'#3730a3', bg:'#e0e7ff', label:'Good'} :
+                      {color:'#92400e', bg:'#fef3c7', label:'Average'};
+
+      return `<tr>
+        <td style="color:var(--text-muted); font-weight: 600;">${i+1}</td>
+        <td style="color:#1e293b; font-weight:700">${a.studentName || '—'}</td>
+        <td style="font-weight: 500;">${a.quizTitle || '—'}</td>
+        <td style="font-weight:600">${a.score} / ${a.total}</td>
+        <td style="font-weight: 700;">${a.percent}%</td>
+        <td><span style="padding:6px 12px; border-radius:50px; font-weight:800; font-size:0.75rem; background:${grade.bg}; color:${grade.color}; text-transform:uppercase;">${grade.label}</span></td>
+        <td style="color:var(--text-muted); font-weight:500;">${formatDate(a.date)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  load();
+</script>
+</body>
+</html>

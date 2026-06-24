@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — College Quiz Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body {
+      background: #fdfdfd; 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+    }
+    .main-container {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafd; 
+    }
+    .login-card {
+      background: #fff;
+      width: 440px;
+      padding: 50px 45px;
+      border-radius: 30px;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.06);
+      text-align: center;
+      border: 1px solid #f1f1f1;
+    }
+    .portal-title {
+      color: #2b4c8c;
+      font-weight: 800;
+      font-size: 1.8rem;
+      margin-bottom: 25px;
+      letter-spacing: -0.5px;
+    }
+    .logo-container {
+      margin-bottom: 40px;
+    }
+    .logo-img {
+      width: 85px;
+      height: 85px;
+      object-fit: contain;
+    }
+    
+    .tabs {
+      display: flex;
+      width: 100%;
+      border-bottom: 2px solid #eef0f3;
+      margin-bottom: 35px;
+      position: relative;
+    }
+    .tab {
+      flex: 1;
+      padding: 15px 0;
+      cursor: pointer;
+      font-weight: 700;
+      color: #6a7c93;
+      font-size: 1.15rem;
+      transition: color 0.3s;
+    }
+    .tab.active {
+      color: #2b4c8c;
+    }
+    .underline {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 50%;
+      height: 4px;
+      background: #fdc200; 
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .form-content {
+      text-align: left;
+    }
+    .field-label {
+      display: block;
+      font-weight: 700;
+      color: #3b4252;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+    .input-field {
+      width: 100%;
+      padding: 15px 20px;
+      border: 1px solid #dcdfe6;
+      border-radius: 12px;
+      font-size: 1rem;
+      margin-bottom: 25px;
+      box-sizing: border-box;
+      background: #fff;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: #2b4c8c;
+      box-shadow: 0 0 0 5px rgba(43,76,140,0.08);
+    }
+    
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      background: #2b4c8c;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(43,76,140,0.15);
+      transition: all 0.2s;
+    }
+    .login-btn:hover {
+      background: #223f77;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(43,76,140,0.2);
+    }
+    
+    .footer-options {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      font-size: 1rem;
+      color: #2b4c8c;
+      font-weight: 600;
+    }
+    .footer-options a {
+      color: #2b4c8c;
+      text-decoration: none;
+    }
+    .footer-divider {
+      color: #eef0f3;
+      font-weight: normal;
+    }
+  </style>
+</head>
+<body>
+
+<div class="main-container">
+  <div class="login-card">
+    <div class="portal-title">QuizGenie</div>
+
+    <div class="logo-container">
+      <img src="images/logo.png" alt="Institutional Logo" class="logo-img">
+    </div>
+
+    <div class="tabs">
+      <div id="tab-student" class="tab active" onclick="switchRole('STUDENT')">Student</div>
+      <div id="tab-teacher" class="tab" onclick="switchRole('TEACHER')">Teacher</div>
+      <div id="underscore" class="underline"></div>
+    </div>
+
+    <div class="form-content">
+      <form id="auth-form">
+        <label class="field-label">Email</label>
+        <input type="email" id="user-email" class="input-field" placeholder="Enter your email" required>
+
+        <label class="field-label">Password</label>
+        <input type="password" id="user-pass" class="input-field" placeholder="Enter your password" required>
+
+        <button type="submit" class="login-btn">Login</button>
+      </form>
+    </div>
+
+    <div class="footer-options">
+      <a href="#">Forgot Password?</a>
+      <span class="footer-divider">|</span>
+      <a href="pages/register.html">Sign Up</a>
+    </div>
+  </div>
+</div>
+
+<div class="loader-overlay" id="loading-overlay"><div class="loader-spinner"></div></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  let currentRole = 'STUDENT';
+
+  function switchRole(role) {
+    currentRole = role;
+    document.getElementById('tab-student').classList.toggle('active', role === 'STUDENT');
+    document.getElementById('tab-teacher').classList.toggle('active', role === 'TEACHER');
+    const line = document.getElementById('underscore');
+    line.style.transform = role === 'STUDENT' ? 'translateX(0)' : 'translateX(100%)';
+  }
+
+  document.getElementById('auth-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('user-email').value;
+    const password = document.getElementById('user-pass').value;
+
+    showLoader();
+    try {
+      const user = await Auth.login(email, password);
+      
+      // STRICT ROLE VALIDATION ALGORITHM
+      if (user.role && user.role.toUpperCase() !== currentRole.toUpperCase()) {
+         throw new Error(`Authentication blocked. This account is registered as a ${user.role}. Please switch to the correct portal tab to login.`);
+      }
+      
+      Session.set(user);
+      
+      // Secure relative routing utilizing the authorized database role
+      window.location.href = user.role.toUpperCase() === 'TEACHER' ? 'pages/dashboard-teacher.html' : 'pages/dashboard-student.html';
+    } catch (err) {
+      alert('Login Error: ' + err.message);
+    } finally {
+      hideLoader();
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics & Performance — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .metric-card { 
+      background: white; border-radius: 20px; border: 1px solid var(--border); padding: 24px; 
+      display: flex; align-items: center; gap: 20px; box-shadow: var(--card-shadow);
+    }
+    .metric-ico { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .score-badge { 
+      padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; 
+      display: inline-block;
+    }
+    .score-high { background: #dcfce7; color: #166534; }
+    .score-mid { background: #fef9c3; color: #854d0e; }
+    .score-low { background: #fee2e2; color: #991b1b; }
+    
+    .ana-table { width: 100%; border-collapse: collapse; }
+    .ana-table th { text-align: left; padding: 18px 25px; border-bottom: 2px solid #f1f5f9; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+    .ana-table td { padding: 18px 25px; border-bottom: 1px solid #f8fafc; font-size: 0.9rem; }
+    .row-hover:hover { background: #f8fafc; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- SIDEBAR (Unified Shell) -->
+  <aside class="universal-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <div class="brand-logo" style="background: #a855f7; border-radius: 50%;">✨</div>
+        <div class="brand-text" style="color: #6366f1;">QuizGenie</div>
+      </div>
+      <span class="brand-tag">🏫 Teacher Portal</span>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard-teacher.html" class="nav-btn"><span class="nav-ico">📊</span> Dashboard</a>
+      <a href="create-quiz.html" class="nav-btn"><span class="nav-ico">✨</span> Create Quiz</a>
+      <a href="manage-quizzes.html" class="nav-btn"><span class="nav-ico">📖</span> My Quizzes</a>
+      <a href="results.html" class="nav-btn active"><span class="nav-ico">📈</span> Results</a>
+      <a href="profile.html" class="nav-btn"><span class="nav-ico">👤</span> Profile</a>
+    </nav>
+
+    <div style="flex-grow: 1;"></div>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar" id="side-user-avatar">T</div>
+        <div class="info">
+          <div class="name" id="side-user-name">Professor</div>
+          <div class="role">Instructor</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="master-canvas">
+    <header class="universal-topbar">
+      <div class="topbar-left" style="width: 350px; position: relative;">
+        <span style="position: absolute; left: 14px; top: 12px; color: #94a3b8;">🔍</span>
+        <input type="text" placeholder="Search..." style="width: 100%; padding: 10px 10px 10px 42px; border-radius: 12px; border: none; background: #f1f5f9; outline: none;">
+      </div>
+        <div class="topbar-right" style="display: flex; gap: 20px; align-items: center;">
+          <div style="font-size: 1.2rem; cursor: pointer; position: relative;">🔔<span style="position: absolute; top: -3px; right: -2px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; border: 2px solid white;"></span></div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="avatar" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); width: 34px; height: 34px; font-size: 1rem; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(99,102,241,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;" id="top-user-avatar">P</div>
+              <button class="btn" style="background: transparent; padding: 0; color: #64748b; font-weight: 700; font-size: 0.9rem;" data-logout>Logout</button>
+          </div>
+        </div>
+    </header>
+
+    <div class="view-area">
+      <!-- ANALYTICS TOP CARDS -->
+      <div class="field-grp" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 40px;">
+         <div class="metric-card">
+            <div class="metric-ico" style="background: #eef2ff; color: var(--primary);">📈</div>
+            <div>
+               <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Class Avg.</div>
+               <div style="font-size: 1.5rem; font-weight: 800;" id="ana-avg">76%</div>
+            </div>
+         </div>
+         <div class="metric-card">
+            <div class="metric-ico" style="background: #ecfdf5; color: #10b981;">✅</div>
+            <div>
+               <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Pass Rate</div>
+               <div style="font-size: 1.5rem; font-weight: 800;" id="ana-pass">92%</div>
+            </div>
+         </div>
+         <div class="metric-card">
+            <div class="metric-ico" style="background: #fef2f2; color: #ef4444;">⏱</div>
+            <div>
+               <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Active Exams</div>
+               <div style="font-size: 1.5rem; font-weight: 800;" id="ana-active">3</div>
+            </div>
+         </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="glass-card" style="padding: 24px; margin-bottom: 30px; display: flex; gap: 20px; align-items: center;">
+         <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+            <span style="font-weight: 700; font-size: 0.85rem; color: var(--text-muted);">Sort By:</span>
+            <select id="ana-sort" style="padding: 10px; border-radius: 10px; border: 1px solid var(--border); outline: none;">
+               <option value="date">Latest Date</option>
+               <option value="score">Highest Score</option>
+               <option value="name">Student Name</option>
+            </select>
+         </div>
+         <div style="position: relative; flex: 2;">
+            <span style="position: absolute; left: 16px; top: 12px; color: var(--text-muted);">🔍</span>
+            <input type="text" id="ana-search" placeholder="Search students..." style="width: 100%; padding: 12px 12px 12px 48px; border-radius: 12px; border: 1px solid var(--border); outline: none;">
+         </div>
+      </div>
+
+      <!-- ANALYTICS TABLE -->
+      <div class="glass-card" style="padding: 0; overflow: hidden;">
+         <table class="ana-table">
+            <thead>
+               <tr>
+                  <th>Student Info</th>
+                  <th>Assessment</th>
+                  <th>Outcome</th>
+                  <th>Time Taken</th>
+                  <th>Completion Date</th>
+               </tr>
+            </thead>
+            <tbody id="analysis-mount">
+               <!-- Data Mount -->
+            </tbody>
+         </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  requireAuth('TEACHER');
+  const user = Session.get();
+  if (user) {
+    const topAvatar = document.getElementById('top-user-avatar');
+    if (topAvatar) topAvatar.textContent = (user.name || 'P')[0].toUpperCase();
+  }
+
+  async function loadAnalysis() {
+    let atts = []; 
+    let allQ = [];
+    try { atts = await Attempt.getAll(); } catch(_) { atts = MOCK.attempts; }
+    try { allQ = await Quiz.getAll(); } catch(_) { allQ = MOCK.quizzes; }
+    
+    // Filter by specific quiz if ID is passed
+    const params = new URLSearchParams(window.location.search);
+    const filterQuizId = params.get('quizId');
+    if (filterQuizId) {
+        atts = atts.filter(a => a.quizId === filterQuizId);
+        const quizObj = allQ.find(q => q.id === filterQuizId);
+        if (quizObj) {
+            document.querySelector('.view-desc')?.remove(); // If a dynamic desc exists
+            const hdr = document.createElement('p');
+            hdr.className = 'view-desc';
+            hdr.style = 'margin-top: -20px; margin-bottom: 30px; font-weight: 600; color: #6366f1;';
+            hdr.innerHTML = `Showing specific analytics for assessment: <strong style="color: #1e293b;">${quizObj.title}</strong>`;
+            document.querySelector('.field-grp').before(hdr);
+        }
+    }
+
+    // Summary Stats
+    const total = atts.length;
+    const avg = total ? Math.round(atts.reduce((a,b)=>a+b.percent,0)/total) : 0;
+    const high = atts.filter(a => a.percent >= 40).length;
+    const pass = total ? Math.round((high/total)*100) : 0;
+    
+    document.getElementById('ana-avg').textContent = `${avg}%`;
+    document.getElementById('ana-pass').textContent = `${pass}%`;
+    document.getElementById('ana-active').textContent = filterQuizId ? "1" : "3"; // Static fallback logic adjusted
+
+    const mount = document.getElementById('analysis-mount');
+    
+    function render(data) {
+        mount.innerHTML = data.map(a => {
+            let sCls = 'score-high';
+            if (a.percent < 40) sCls = 'score-low';
+            else if (a.percent < 75) sCls = 'score-mid';
+
+            return `
+               <tr class="row-hover">
+                  <td>
+                     <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem;">${(a.studentName || 'S')[0]}</div>
+                        <div style="font-weight: 700; color: var(--text-main);">${a.studentName}</div>
+                     </div>
+                  </td>
+                  <td style="color: var(--text-muted); font-weight: 500;">${a.quizTitle}</td>
+                  <td><span class="score-badge ${sCls}">${a.percent}% Success</span></td>
+                  <td style="color: var(--text-muted);">24:12</td>
+                  <td style="color: var(--text-muted); font-size: 0.85rem;">${formatDate(a.date)}</td>
+               </tr>
+            `;
+        }).join('') || '<tr><td colspan="5" style="padding: 60px; text-align: center; color: var(--text-muted);">No records found.</td></tr>';
+    }
+
+    render(atts);
+
+    document.getElementById('ana-search').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = atts.filter(a => a.studentName.toLowerCase().includes(term));
+        render(filtered);
+    });
+    
+    document.getElementById('ana-sort').addEventListener('change', (e) => {
+        let sorted = [...atts];
+        if (e.target.value === 'score') sorted.sort((a,b) => b.percent - a.percent);
+        else if (e.target.value === 'name') sorted.sort((a,b) => a.studentName.localeCompare(b.studentName));
+        else sorted.sort((a,b) => new Date(b.date) - new Date(a.date));
+        render(sorted);
+    });
+  }
+  loadAnalysis();
+</script>
+</body>
+</html>

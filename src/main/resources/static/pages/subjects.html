@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subjects — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+    <aside class="universal-sidebar">
+      <div class="sidebar-header">
+        <div class="brand-box">
+          <div class="brand-logo">🎓</div>
+          <div class="brand-text">QuizGenie</div>
+        </div>
+        <span class="brand-tag">Student Portal</span>
+      </div>
+
+      <nav class="nav-group">
+        <a href="dashboard-student.html" class="nav-btn">
+          <span class="nav-ico">📊</span> Dashboard
+        </a>
+        <a href="subjects.html" class="nav-btn active">
+          <span class="nav-ico">📖</span> Subjects
+        </a>
+        <a href="notifications.html" class="nav-btn">
+          <span class="nav-ico">🔔</span> Notifications
+        </a>
+        <a href="profile.html" class="nav-btn">
+          <span class="nav-ico">👤</span> My Profile
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="avatar" id="user-avatar-initial">U</div>
+          <div class="info">
+            <div class="name" id="user-display-name-sidebar">Student Name</div>
+            <div class="role">Student</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="master-canvas">
+      <header class="universal-topbar">
+        <div class="topbar-left" style="display: flex; align-items: center; gap: 20px;">
+          <h2 class="view-title">My Curriculum</h2>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-secondary" style="color:var(--danger); font-weight:700;" data-logout>Logout</button>
+        </div>
+      </header>
+
+      <div class="view-area">
+        <p class="view-desc">Search through your curriculum and track your progress.</p>
+
+        <div style="margin-bottom: 35px; position:relative; max-width: 450px;">
+          <span style="position:absolute; left:18px; top:12px; color:var(--text-muted);">🔍</span>
+          <input type="text" id="lib-search" placeholder="Search for subjects or categories..."
+            style="width:100%; padding:14px 14px 14px 50px; border-radius:14px; border:1px solid #f1f5f9; outline:none; font-family:var(--font-main); font-weight: 500;">
+        </div>
+
+        <div class="subjects-grid" id="subjects-container">
+          <!-- JS Populated -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="loader-overlay" id="loading-overlay">
+    <div class="loader-spinner"></div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    requireAuth('STUDENT');
+    const user = Session.get();
+    if (user) {
+      document.getElementById('user-display-name-sidebar').textContent = user.name || user.email;
+      document.getElementById('user-avatar-initial').textContent = (user.name || user.email).charAt(0).toUpperCase();
+    }
+
+    const THEMES = {
+      'Data Structures': { color: '#ec4899', bg: '#fdf2f8', icon: '🔗' },
+      'Java Programming': { color: '#ef4444', bg: '#fef2f2', icon: '☕' },
+      'Software Engineering': { color: '#6366f1', bg: '#eef2ff', icon: '⚙️' },
+      'Data communication network': { color: '#10b981', bg: '#f0fdf4', icon: '📡' },
+      'UHV': { color: '#f59e0b', bg: '#fffbeb', icon: '🎯' },
+      'Probability & Statistics': { color: '#06b6d4', bg: '#ecfeff', icon: '📊' },
+      'General Aptitude': { color: '#8b5cf6', bg: '#f5f3ff', icon: '🧩' }
+    };
+
+    const DEFAULT_THEME = { color: '#6366f1', bg: '#f5f3ff', icon: '📚' };
+
+    async function loadLibrary() {
+      showLoader();
+      try {
+        let quizzes = [];
+        let attempts = [];
+        try {
+          quizzes = await Quiz.getAll();
+          attempts = await Attempt.getAll();
+        } catch (_) {
+          quizzes = MOCK.quizzes;
+          attempts = MOCK.attempts;
+        }
+
+        const myAttempts = attempts.filter(a => a.studentId === user.id || a.studentEmail === user.email);
+        
+        // Derive subjects dynamically from available quizzes
+        const dynamicSubjects = [...new Set(quizzes.map(q => q.subject))].filter(Boolean);
+        // Combine with existing themes to ensure all have a card if they have a theme or a quiz
+        const allSubjects = [...new Set([...dynamicSubjects, ...Object.keys(THEMES)])];
+
+        renderSubjects(allSubjects, quizzes, myAttempts);
+
+        document.getElementById('lib-search').addEventListener('input', (e) => {
+          const term = e.target.value.toLowerCase();
+          const filtered = allSubjects.filter(s => s.toLowerCase().includes(term));
+          renderSubjects(filtered, quizzes, myAttempts);
+        });
+
+      } finally { hideLoader(); }
+    }
+
+    function renderSubjects(list, quizzes, attempts) {
+      const grid = document.getElementById('subjects-container');
+      grid.innerHTML = list.map(s => {
+        const theme = THEMES[s] || DEFAULT_THEME;
+        const subQuizzes = quizzes.filter(q => q.subject === s);
+        
+        // Get unique quizzes the user has done in this subject
+        const subDoneIds = [...new Set(attempts.filter(a => subQuizzes.find(q => q.id === a.quizId)).map(a => a.quizId))];
+        const progress = subQuizzes.length > 0 ? Math.round((subDoneIds.length / subQuizzes.length) * 100) : 0;
+        const offset = 157 - (157 * progress) / 100;
+
+        // Build mini quiz list with real-time status
+        const quizzesList = subQuizzes.slice(0, 5).map(q => {
+            const userAttempt = attempts.find(a => a.quizId === q.id);
+            const isDone = !!userAttempt;
+            const targetUrl = isDone ? `student-results.html?id=${encodeURIComponent(userAttempt.id)}` : `quiz.html?id=${encodeURIComponent(q.id)}`;
+            return `
+              <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid #f1f5f9; font-size: 0.85rem; transition: all 0.2s; cursor:pointer;" onclick="event.stopPropagation(); window.location.href='${targetUrl}'">
+                <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                  <span style="font-size: 0.7rem;">${isDone ? '✅' : '📝'}</span>
+                  <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: #475569;">${q.title}</span>
+                </div>
+                <span class="btn" style="padding: 4px 10px; font-size: 0.70rem; border-radius: 8px; font-weight: 700; background: ${isDone ? '#f0fdf4' : theme.bg}; color: ${isDone ? '#10b981' : theme.color}; flex-shrink: 0; margin-left:10px;">
+                  ${isDone ? 'View Result →' : 'Start →'}
+                </span>
+              </div>
+            `;
+        }).join('');
+
+        const moreCount = subQuizzes.length > 5 ? subQuizzes.length - 5 : 0;
+
+        return `
+        <div class="subject-card" onclick="window.location.href='subject-quizzes.html?subject=${encodeURIComponent(s)}'" style="height: auto; min-height: 280px; display: flex; flex-direction: column;">
+          <div class="card-top">
+            <div class="icon-box" style="background:${theme.bg}; color:${theme.color};">${theme.icon}</div>
+            <div class="ring-container">
+              <svg class="ring-svg"><circle class="ring-circle ring-bg" cx="27.5" cy="27.5" r="25"></circle><circle class="ring-circle" cx="27.5" cy="27.5" r="25" style="stroke:${theme.color}; stroke-dasharray:157; stroke-dashoffset:${offset};"></circle></svg>
+              <div class="ring-text">${progress}%</div>
+            </div>
+          </div>
+          <h3 style="font-family:var(--font-head); font-size:1.15rem; margin:0 0 12px 0;">${s}</h3>
+          
+          <div style="flex-grow: 1; margin-bottom: 15px;">
+            ${quizzesList}
+            ${moreCount > 0 ? `<div style="text-align:center; font-size: 0.75rem; color: var(--text-muted); padding-top: 8px; border-top: 1px solid #f1f5f9; font-weight: 600;">+ ${moreCount} more assessments</div>` : ''}
+          </div>
+
+          <div class="bar-outer" style="margin-top: auto;"><div class="bar-inner" style="width:${progress}%; background:${theme.color};"></div></div>
+          <div class="bar-subtext" style="font-weight: 700;">${subQuizzes.length - subDoneIds.length} assessments remaining</div>
+        </div>
+      `;
+      }).join('') || `<div style="grid-column: 1/-1; text-align:center; padding: 4rem; color:var(--text-muted); font-weight:600;">No subjects found matching your search.</div>`;
+    }
+
+    loadLibrary();
+  </script>
+</body>
+
+</html>

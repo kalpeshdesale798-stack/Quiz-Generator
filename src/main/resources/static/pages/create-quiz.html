@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create New Quiz — QuizGenie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* Premium Wizard UI */
+    .wizard-shell { max-width: 900px; margin: 0 auto; padding-bottom: 50px; }
+    
+    .step-header { margin-bottom: 40px; text-align: center; }
+    .step-header h2 { font-family: var(--font-head); font-size: 2.2rem; margin: 0 0 10px 0; color: #1e293b; letter-spacing: -0.5px; }
+    .step-header p { color: #64748b; font-size: 1.05rem; margin: 0; }
+    
+    /* Stepper */
+    .stepper-container { display: flex; align-items: center; justify-content: space-between; position: relative; margin-bottom: 50px; padding: 0 20px; }
+    .stepper-bg-line { position: absolute; top: 22px; left: 40px; right: 40px; height: 3px; background: #e2e8f0; z-index: 1; border-radius: 3px; }
+    .stepper-prog-line { position: absolute; top: 22px; left: 40px; height: 3px; background: linear-gradient(90deg, #6366f1, #8b5cf6); z-index: 2; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 3px; width: 0%; }
+    
+    .step-node { display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 3; position: relative; width: 80px; }
+    .step-circle { 
+        width: 48px; height: 48px; border-radius: 50%; background: white; border: 3px solid #e2e8f0; 
+        display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: #94a3b8; 
+        transition: all 0.3s; font-family: var(--font-head);
+    }
+    .step-label { font-size: 0.8rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; transition: 0.3s; text-align: center; }
+    
+    .step-node.active .step-circle { border-color: #6366f1; color: #6366f1; box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.15); }
+    .step-node.active .step-label { color: #4f46e5; }
+    
+    .step-node.completed .step-circle { background: #6366f1; border-color: #6366f1; color: white; }
+    .step-node.completed .step-label { color: #1e293b; }
+
+    /* Views */
+    .step-v { display: none; animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .step-v.active { display: block; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .form-card { background: white; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 10px 40px rgba(0,0,0,0.04); padding: 40px; margin-bottom: 25px; }
+    .form-card h3 { margin: 0 0 25px 0; font-family: var(--font-head); font-size: 1.4rem; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+    
+    .q-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .q-field { display: flex; flex-direction: column; gap: 8px; }
+    .q-field.full { grid-column: 1 / -1; }
+    .q-field label { font-size: 0.85rem; font-weight: 700; color: #475569; }
+    .q-field label .req { color: #ef4444; }
+    .input-pro { padding: 14px 18px; border-radius: 12px; border: 1.5px solid #e2e8f0; font-family: var(--font-main); font-size: 1rem; color: #1e293b; outline: none; transition: 0.2s; background: #fafafa; }
+    .input-pro:focus { border-color: #6366f1; background: white; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+    
+    /* Navigation Buttons */
+    .wizard-actions { display: flex; justify-content: space-between; margin-top: 30px; }
+    .btn-wiz { padding: 14px 32px; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; border: none; display: flex; align-items: center; gap: 8px; }
+    .btn-prev { background: white; color: #475569; border: 1.5px solid #e2e8f0; }
+    .btn-prev:hover { background: #f8fafc; border-color: #cbd5e1; color: #1e293b; }
+    .btn-next { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; box-shadow: 0 4px 15px rgba(99,102,241,0.25); margin-left: auto; }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(99,102,241,0.35); }
+    .btn-next:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* AI Loading View */
+    .ai-loader-box { text-align: center; padding: 60px 40px; }
+    .ai-brain { font-size: 4rem; margin-bottom: 25px; animation: brainPulse 1.5s ease-in-out infinite alternate; display: inline-block; filter: drop-shadow(0 10px 20px rgba(99,102,241,0.4)); }
+    @keyframes brainPulse { from { transform: scale(1); filter: drop-shadow(0 10px 20px rgba(99,102,241,0.3)); } to { transform: scale(1.15); filter: drop-shadow(0 15px 30px rgba(99,102,241,0.6)); } }
+    .ai-steps { margin-top: 30px; text-align: left; max-width: 300px; margin-inline: auto; display: flex; flex-direction: column; gap: 12px; }
+    .ai-step { display: flex; align-items: center; gap: 10px; font-size: 0.95rem; color: #64748b; font-weight: 500; opacity: 0.5; transition: 0.3s; }
+    .ai-step.active { color: #4f46e5; opacity: 1; font-weight: 700; }
+    
+    /* Editor View */
+    .editor-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .btn-add-q { background: #eef2ff; color: #4f46e5; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
+    .btn-add-q:hover { background: #e0e7ff; }
+    
+    .q-edit-item { background: white; border-radius: 16px; padding: 30px; margin-bottom: 24px; border: 1px solid #e2e8f0; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.02); transition: 0.3s; }
+    .q-edit-item:focus-within { border-color: #a5b4fc; box-shadow: 0 4px 20px rgba(99,102,241,0.1); }
+    .q-del { position: absolute; right: 20px; top: 20px; color: #ef4444; background: #fef2f2; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; font-size: 1.2rem; transition: 0.2s; border: none; }
+    .q-del:hover { background: #fee2e2; transform: scale(1.05); }
+    
+    .q-num-badge { display: inline-block; background: #f1f5f9; color: #475569; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 800; margin-bottom: 15px; }
+    .q-text-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; font-family: var(--font-main); font-size: 1rem; color: #1e293b; resize: vertical; min-height: 80px; outline: none; margin-bottom: 20px; background: #fafafa; }
+    .q-text-input:focus { border-color: #6366f1; background: white; }
+    
+    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .opt-row { display: flex; align-items: center; gap: 10px; background: #fff; padding: 5px 5px 5px 15px; border-radius: 12px; border: 1px solid #e2e8f0; transition: border 0.2s; }
+    .opt-row:focus-within { border-color: #6366f1; }
+    .opt-row.is-correct { border-color: #10b981; background: #ecfdf5; }
+    .radio-correct { accent-color: #10b981; width: 18px; height: 18px; cursor: pointer; }
+    .opt-input { flex: 1; border: none; padding: 10px; outline: none; font-family: var(--font-main); font-size: 0.95rem; background: transparent; }
+    
+    /* Notifications Dropdown */
+    .notif-dropdown {
+       position: absolute; top: 40px; right: 0; width: 340px; background: white; border-radius: 16px;
+       box-shadow: 0 10px 40px rgba(0,0,0,0.12); border: 1px solid #e2e8f0; display: none; flex-direction: column;
+       z-index: 100; overflow: hidden; animation: slideUp 0.2s;
+    }
+    .notif-dropdown.show { display: flex; }
+    .notif-header { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; }
+    .notif-header h4 { margin: 0; font-family: var(--font-head); font-size: 1rem; color: #1e293b; }
+    .notif-body { max-height: 350px; overflow-y: auto; padding: 0; margin: 0; list-style: none; }
+    .notif-item { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 12px; transition: 0.2s; cursor: pointer; }
+    .notif-item:hover { background: #f8fafc; }
+    .notif-item.unread { background: #eef2ff; }
+    .n-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .n-content h5 { margin: 0 0 4px 0; font-size: 0.9rem; color: #1e293b; }
+    .n-content p { margin: 0; font-size: 0.8rem; color: #64748b; line-height: 1.4; }
+    .n-time { font-size: 0.7rem; color: #94a3b8; margin-top: 5px; display: block; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+   <!-- SIDEBAR -->
+   <aside class="universal-sidebar">
+    <div class="sidebar-header">
+      <div class="brand-box">
+        <div class="brand-logo" style="background: #a855f7; border-radius: 50%;">✨</div>
+        <div class="brand-text" style="color: #6366f1;">QuizGenie</div>
+      </div>
+      <span class="brand-tag">🏫 Teacher Portal</span>
+    </div>
+
+    <nav class="nav-group">
+      <a href="dashboard-teacher.html" class="nav-btn"><span class="nav-ico">📊</span> Dashboard</a>
+      <a href="create-quiz.html" class="nav-btn active"><span class="nav-ico">✨</span> Create Quiz</a>
+      <a href="manage-quizzes.html" class="nav-btn"><span class="nav-ico">📖</span> My Quizzes</a>
+      <a href="results.html" class="nav-btn"><span class="nav-ico">📈</span> Results</a>
+      <a href="profile.html" class="nav-btn"><span class="nav-ico">👤</span> Profile</a>
+    </nav>
+
+    <div style="flex-grow: 1;"></div>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="avatar" id="side-user-avatar">T</div>
+        <div class="info">
+          <div class="name" id="side-user-name">Professor</div>
+          <div class="role">Instructor</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CANVAS -->
+  <main class="master-canvas">
+    <header class="universal-topbar">
+      <div class="topbar-left" style="width: 350px; position: relative;">
+        <!-- Left empty for cleaner wizard focus -->
+      </div>
+      <div class="topbar-right" style="display: flex; gap: 24px; align-items: center;">
+        <div style="font-size: 1.3rem; cursor: pointer; position: relative; color: #64748b;" id="notif-bell">
+           🔔
+           <span id="notif-badge" style="position: absolute; top: -3px; right: -2px; width: 10px; height: 10px; background: #ef4444; border-radius: 50%; border: 2px solid white; display: none;"></span>
+           
+           <!-- Dropdown -->
+           <div class="notif-dropdown" id="notif-dropdown">
+              <div class="notif-header">
+                 <h4>Notifications</h4>
+                 <button style="border:none; background:transparent; font-size:0.75rem; color:#4f46e5; cursor:pointer;" onclick="markAllRead(event)">Mark all read</button>
+              </div>
+              <ul class="notif-body" id="notif-list">
+                 <!-- JS Populated -->
+              </ul>
+           </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; background: white; padding: 6px 14px 6px 6px; border-radius: 50px; border: 1px solid #e2e8f0; cursor: pointer;" onclick="window.location.href='profile.html'">
+            <div class="avatar" style="background: linear-gradient(135deg, #6366f1, #8b5cf6); width: 34px; height: 34px; font-size: 1rem; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(99,102,241,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;" id="top-user-avatar">P</div>
+            <span style="font-weight: 700; font-size: 0.9rem; color: #1e293b;" id="top-user-name">Prof. User</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="view-area">
+      <div class="wizard-shell">
+        <div class="step-header">
+           <h2>Create an Assessment</h2>
+           <p>Design a new test using our powerful AI generator or craft it manually.</p>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="stepper-container">
+           <div class="stepper-bg-line"></div>
+           <div class="stepper-prog-line" id="prog-line"></div>
+           
+           <div class="step-node active" id="node-1">
+              <div class="step-circle">1</div>
+              <div class="step-label">Setup</div>
+           </div>
+           <div class="step-node" id="node-2">
+              <div class="step-circle">2</div>
+              <div class="step-label">Generate</div>
+           </div>
+           <div class="step-node" id="node-3">
+              <div class="step-circle">3</div>
+              <div class="step-label">Editor</div>
+           </div>
+           <div class="step-node" id="node-4">
+              <div class="step-circle">4</div>
+              <div class="step-label">Publish</div>
+           </div>
+        </div>
+
+        <!-- STEP 1: SETUP -->
+        <div class="step-v active" id="view-1">
+           <div class="form-card">
+              <h3><span>📋</span> Quiz Fundamentals</h3>
+              <div class="q-grid">
+                 <div class="q-field full">
+                    <label>Quiz Title <span class="req">*</span></label>
+                    <input type="text" id="q-title" class="input-pro" placeholder="e.g., Midterm: Algorithms & Data Structures">
+                 </div>
+                 
+                 <div class="q-field">
+                    <label>Subject Domain <span class="req">*</span></label>
+                    <select id="q-subject" class="input-pro">
+                       <option value="Data Structures">Data Structures</option>
+                       <option value="Java Programming">Java Programming</option>
+                       <option value="Software Engineering">Software Engineering</option>
+                       <option value="Data communication network">Data communication network</option>
+                       <option value="UHV">UHV</option>
+                       <option value="Probability & Statistics">Probability & Statistics</option>
+                       <option value="General Aptitude">General Aptitude</option>
+                       <option value="CRM">CRM</option>
+                    </select>
+                 </div>
+                 
+                 <div class="q-field">
+                    <label>Specific Topic <span class="req">*</span></label>
+                    <input type="text" id="q-topic" class="input-pro" placeholder="e.g., Bubble Sort vs Merge Sort" oninput="checkStep1()">
+                 </div>
+
+                 <div class="q-field">
+                    <label>Question Count <span class="req">*</span></label>
+                    <input type="number" id="q-count" class="input-pro" value="5" min="1" max="50">
+                 </div>
+
+                 <div class="q-field">
+                    <label>Difficulty <span class="req">*</span></label>
+                    <select id="q-diff" class="input-pro">
+                       <option value="Beginner">Beginner (Easy)</option>
+                       <option value="Intermediate" selected>Intermediate (Medium)</option>
+                       <option value="Advanced">Advanced (Hard)</option>
+                    </select>
+                 </div>
+              </div>
+           </div>
+           <div class="wizard-actions">
+              <div></div> <!-- empty placeholder left -->
+              <button class="btn-wiz btn-next" id="btn-to-2" onclick="startGeneration()">Generate with AI ✨</button>
+           </div>
+        </div>
+
+        <!-- STEP 2: AI LOADER -->
+        <div class="step-v" id="view-2">
+           <div class="form-card" style="padding: 60px;">
+               <div class="ai-loader-box">
+                  <div class="ai-brain">🪄</div>
+                  <h3 style="justify-content: center; font-size: 1.8rem; margin-bottom: 5px;">AI is crafting your quiz</h3>
+                  <p style="color: #64748b; font-size: 1.1rem; margin: 0 0 30px 0;">Topic: <strong id="generating-topic" style="color: #1e293b;">...</strong></p>
+                  
+                  <div class="ai-steps">
+                     <div class="ai-step" id="ai-s1"><span style="font-size: 1.2rem;">🔍</span> Analyzing the topic domain...</div>
+                     <div class="ai-step" id="ai-s2"><span style="font-size: 1.2rem;">🧠</span> Formulating contextual questions...</div>
+                     <div class="ai-step" id="ai-s3"><span style="font-size: 1.2rem;">🔀</span> Generating plausible distractors...</div>
+                     <div class="ai-step" id="ai-s4"><span style="font-size: 1.2rem;">✅</span> Finalizing assessment layout...</div>
+                  </div>
+               </div>
+           </div>
+        </div>
+
+        <!-- STEP 3: EDITOR -->
+        <div class="step-v" id="view-3">
+           <div class="editor-controls">
+              <h3 style="font-family: var(--font-head); font-size: 1.4rem; color: #1e293b; margin: 0;">Review & Refine Questions</h3>
+              <button class="btn-add-q" onclick="addManualQuestion()"><span>+</span> Add Custom Question</button>
+           </div>
+           
+           <div id="editor-mount">
+              <!-- DOM rendered elements here -->
+           </div>
+
+           <div class="wizard-actions">
+              <button class="btn-wiz btn-prev" onclick="moveStep(1)">Back to Setup</button>
+              <button class="btn-wiz btn-next" onclick="validateAndGoToStep4()">Proceed to Settings</button>
+           </div>
+        </div>
+
+        <!-- STEP 4: SCHEDULE & PUBLISH -->
+        <div class="step-v" id="view-4">
+           <div class="form-card">
+              <h3><span>📅</span> Timeline & Settings</h3>
+              <div class="q-grid">
+                 
+                 <div class="q-field full" style="background: #f8fafc; padding: 20px; border-radius: 16px; border: 1px dashed #cbd5e1;">
+                    <div style="font-weight: 800; font-size: 1.1rem; color: #1e293b; margin-bottom: 5px;" id="final-summary-title">Quiz Title</div>
+                    <div style="color: #64748b; font-size: 0.9rem;" id="final-summary-desc">5 Questions • Data Structures • Intermediate</div>
+                 </div>
+
+                 <div class="q-field">
+                    <label>Start Date & Time <span class="req">*</span></label>
+                    <input type="datetime-local" id="q-start-dt" class="input-pro">
+                 </div>
+                 
+                 <div class="q-field">
+                    <label>End Date & Time <span class="req">*</span></label>
+                    <input type="datetime-local" id="q-end-dt" class="input-pro">
+                 </div>
+
+                 <div class="q-field">
+                    <label>Time Limit (Minutes) <span class="req">*</span></label>
+                    <input type="number" id="q-duration" class="input-pro" value="30">
+                 </div>
+                 
+                 <div class="q-field">
+                    <label>Security Mechanism</label>
+                    <select class="input-pro">
+                       <option>Strict (One-Attempt Only)</option>
+                       <option>Flexible (Multiple Attempts)</option>
+                    </select>
+                 </div>
+              </div>
+           </div>
+
+           <div class="wizard-actions">
+              <button class="btn-wiz btn-prev" onclick="moveStep(3)">Back to Editor</button>
+              <button class="btn-wiz btn-next" id="btn-publish" onclick="finalizePublish()">🚀 Publish Assessment</button>
+           </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container" style="position:fixed;top:24px;right:24px;z-index:10000;display:flex;flex-direction:column;gap:10px;"></div>
+
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  requireAuth('TEACHER');
+  const user = Session.get();
+  
+  if (user) {
+    const initial = (user.name || 'P')[0].toUpperCase();
+    document.getElementById('side-user-name').textContent = user.name || 'Professor';
+    document.getElementById('side-user-avatar').textContent = initial;
+    
+    const topAvatar = document.getElementById('top-user-avatar');
+    if (topAvatar) topAvatar.textContent = initial;
+    const topName = document.getElementById('top-user-name');
+    if (topName) topName.textContent = user.name || 'Prof. User';
+  }
+
+  // --- WIZARD LOGIC ---
+  let currentStep = 1;
+  let quizData = []; // Array of question objects
+
+  function moveStep(target) {
+     currentStep = target;
+     // Update UI
+     document.querySelectorAll('.step-v').forEach(v => v.classList.remove('active'));
+     document.getElementById('view-' + target).classList.add('active');
+     
+     // Update nodes
+     for (let i = 1; i <= 4; i++) {
+        const node = document.getElementById('node-' + i);
+        node.classList.remove('active', 'completed');
+        if (i < target) node.classList.add('completed');
+        if (i === target) node.classList.add('active');
+     }
+     
+     // Progress line calculation
+     const percentages = {1: '0%', 2: '33%', 3: '66%', 4: '100%'};
+     document.getElementById('prog-line').style.width = percentages[target];
+  }
+
+  function checkStep1() {
+     // No longer disabling button to provide better UX feedback on click
+  }
+
+  async function startGeneration() {
+     const title = document.getElementById('q-title').value.trim();
+     const subject = document.getElementById('q-subject').value;
+     const topic = document.getElementById('q-topic').value.trim();
+     const count = parseInt(document.getElementById('q-count').value) || 5;
+     const diff = document.getElementById('q-diff').value;
+
+     if (!title || !topic) {
+         return showToast('Please fill in both Quiz Title and Specific Topic.', 'error');
+     }
+
+     document.getElementById('generating-topic').textContent = topic;
+     moveStep(2);
+     
+     // Fake progress animation
+     const a = document.getElementById('ai-s1'); const b = document.getElementById('ai-s2');
+     const c = document.getElementById('ai-s3'); const d = document.getElementById('ai-s4');
+     a.className = 'ai-step'; b.className = 'ai-step'; c.className = 'ai-step'; d.className = 'ai-step';
+     
+     setTimeout(()=> a.className = 'ai-step active', 500);
+     setTimeout(()=> { a.className = 'ai-step'; b.className = 'ai-step active'; }, 1500);
+     
+     try {
+         // Run API
+         const fetchedQs = await QuizForgeAI.generate(subject, topic, count, diff);
+         
+         setTimeout(()=> { b.className = 'ai-step'; c.className = 'ai-step active'; }, 500);
+         
+         if(fetchedQs && fetchedQs.length > 0) {
+             quizData = fetchedQs.map(q => ({
+                 questionText: q.questionText || '',
+                 options: q.options || ['','','',''],
+                 correctAnswer: q.correctAnswer || q.options[0]
+             }));
+         } else {
+             throw new Error('No questions returned');
+         }
+
+         setTimeout(()=> { 
+             c.className = 'ai-step'; d.className = 'ai-step active'; 
+             setTimeout(() => {
+                 renderEditor();
+                 moveStep(3);
+             }, 800);
+         }, 1000);
+
+     } catch(e) {
+         console.warn(e);
+         showToast('Failed to reach AI. Creating manual template.', 'error');
+         // Fallback manual temp
+         quizData = Array(count).fill(0).map(()=>({ questionText: 'Enter question text here...', options: ['Option 1','Option 2','Option 3','Option 4'], correctAnswer: 'Option 1'}));
+         renderEditor();
+         moveStep(3);
+     }
+  }
+
+  // --- EDITOR LOGIC ---
+  function renderEditor() {
+      const mount = document.getElementById('editor-mount');
+      if (quizData.length === 0) {
+          mount.innerHTML = `<div style="text-align:center; padding: 40px; color:#94a3b8; font-weight:600;">No questions yet. Click Add Custom Question to start.</div>`;
+          return;
+      }
+
+      mount.innerHTML = quizData.map((q, qIndex) => {
+          return `
+            <div class="q-edit-item" data-idx="${qIndex}">
+               <button class="q-del" onclick="deleteQuestion(${qIndex})" title="Remove Question">×</button>
+               <div class="q-num-badge">Question ${qIndex + 1}</div>
+               
+               <textarea class="q-text-input" placeholder="Type the question..." oninput="updateQuestionText(${qIndex}, this.value)">${q.questionText}</textarea>
+               
+               <div class="opt-grid">
+                  ${q.options.map((opt, oIndex) => {
+                      const isCorrect = (q.correctAnswerIndex !== undefined) ? (q.correctAnswerIndex === oIndex) : (q.correctAnswer === opt && opt !== '');
+                      return `
+                      <div class="opt-row ${isCorrect ? 'is-correct' : ''}">
+                         <input type="radio" class="radio-correct" name="correct_${qIndex}" value="${oIndex}" ${isCorrect ? 'checked' : ''} onchange="updateCorrectAnswer(${qIndex}, ${oIndex})">
+                         <input type="text" class="opt-input" value="${opt}" placeholder="Option ${oIndex+1}" oninput="updateOptionText(${qIndex}, ${oIndex}, this.value)">
+                      </div>
+                      `;
+                  }).join('')}
+               </div>
+            </div>
+          `;
+      }).join('');
+  }
+
+  function updateQuestionText(qIdx, val) { quizData[qIdx].questionText = val; }
+  function updateOptionText(qIdx, oIdx, val) {
+      quizData[qIdx].options[oIdx] = val;
+      if(quizData[qIdx].correctAnswerIndex === oIdx) {
+          quizData[qIdx].correctAnswer = val;
+      } else if (quizData[qIdx].correctAnswerIndex === undefined && quizData[qIdx].correctAnswer === quizData[qIdx].options[oIdx]) {
+          quizData[qIdx].correctAnswer = val;
+      }
+  }
+  function updateCorrectAnswer(qIdx, oIdx) {
+      quizData[qIdx].correctAnswer = quizData[qIdx].options[oIdx];
+      quizData[qIdx].correctAnswerIndex = oIdx;
+      renderEditor(); // re-render to update UI highlights
+  }
+  function deleteQuestion(qIdx) {
+      quizData.splice(qIdx, 1);
+      renderEditor();
+  }
+  function addManualQuestion() {
+      quizData.push({ questionText: '', options: ['','','',''], correctAnswer: '' });
+      renderEditor();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+
+  function validateAndGoToStep4() {
+      if (quizData.length === 0) {
+          showToast('You must have at least one question.', 'error');
+          return;
+      }
+      
+      // Basic validation
+      for (const [i, q] of quizData.entries()) {
+          if (!q.questionText.trim()) return showToast(`Question ${i+1} text is empty`, 'error');
+          if (q.options.some(o => !o.trim())) return showToast(`Question ${i+1} has empty options`, 'error');
+          if (!q.correctAnswer.trim()) return showToast(`Question ${i+1} needs a selected correct answer`, 'error');
+      }
+
+      // Populate final summary
+      const title = document.getElementById('q-title').value;
+      const subj = document.getElementById('q-subject').value;
+      const diff = document.getElementById('q-diff').value;
+      
+      document.getElementById('final-summary-title').textContent = title;
+      document.getElementById('final-summary-desc').textContent = `${quizData.length} Questions • ${subj} • ${diff}`;
+      
+      // Default dates
+      const now = new Date();
+      const end = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // +7 days
+      document.getElementById('q-start-dt').value = now.toISOString().slice(0, 16);
+      document.getElementById('q-end-dt').value = end.toISOString().slice(0, 16);
+      
+      moveStep(4);
+  }
+
+  async function finalizePublish() {
+      const startDt = document.getElementById('q-start-dt').value;
+      const endDt = document.getElementById('q-end-dt').value;
+      const dur = parseInt(document.getElementById('q-duration').value);
+      
+      if (!startDt || !endDt) {
+          alert('Missing Requirement: Please select both a valid date and time for the Start and End dates.');
+          try { showToast('Please select valid start and end dates', 'error'); } catch(e){}
+          return;
+      }
+      
+      const btn = document.getElementById('btn-publish');
+      btn.innerHTML = `<span style="animation: spin 1s infinite; display:inline-block;">⚙️</span> Publishing...`;
+      btn.disabled = true;
+
+      const title = document.getElementById('q-title').value;
+      
+      const payload = {
+          title: title,
+          subject: document.getElementById('q-subject').value,
+          teacherId: user.id || user.email,
+          teacherName: user.name || 'Professor',
+          questions: quizData,
+          startTime: startDt,
+          endTime: endDt,
+          duration: dur,
+          createdAt: new Date().toISOString()
+      };
+
+      try {
+          const res = await Quiz.create(payload);
+          
+          // Generate notification locally
+          addNotification(
+              '🎉', '#f0fdf4', '#10b981',
+              'Quiz Published!',
+              `Your assessment "${title}" is now live and assigned to students.`
+          );
+
+          showToast('Quiz published to students! 🚀', 'success');
+          setTimeout(() => window.location.href = 'dashboard-teacher.html', 1500);
+
+      } catch(e) {
+          showToast('Failed to publish. Check console.', 'error');
+          btn.innerHTML = `🚀 Publish Assessment`;
+          btn.disabled = false;
+      }
+  }
+
+  // --- NOTIFICATION SYSTEM (Global/Local Implement) ---
+  const notifBell = document.getElementById('notif-bell');
+  const notifDrop = document.getElementById('notif-dropdown');
+  const notifBadge = document.getElementById('notif-badge');
+  const notifList = document.getElementById('notif-list');
+
+  notifBell.addEventListener('click', (e) => {
+      // prevent toggle when clicking inside
+      if(e.target.closest('.notif-dropdown')) return; 
+      notifDrop.classList.toggle('show');
+  });
+  
+  // Close when clicking outside
+  document.addEventListener('click', (e) => {
+      if(!notifBell.contains(e.target)) {
+          notifDrop.classList.remove('show');
+      }
+  });
+
+  function renderNotifs() {
+      const notifs = JSON.parse(localStorage.getItem('cqg_notifications') || '[]');
+      
+      const unread = notifs.filter(n => !n.read).length;
+      if (unread > 0) {
+          notifBadge.style.display = 'block';
+      } else {
+          notifBadge.style.display = 'none';
+      }
+
+      if (notifs.length === 0) {
+          notifList.innerHTML = `<li style="padding: 30px; text-align: center; color: #94a3b8; font-size: 0.9rem;">No new notifications</li>`;
+          return;
+      }
+
+      notifList.innerHTML = notifs.map(n => `
+          <li class="notif-item ${!n.read ? 'unread' : ''}" onclick="markAsRead('${n.id}')">
+             <div class="n-icon" style="background: ${n.iconBg || '#f1f5f9'}; color: ${n.iconColor || '#64748b'};">${n.icon || '🔔'}</div>
+             <div class="n-content">
+                <h5>${n.title}</h5>
+                <p>${n.desc}</p>
+                <span class="n-time">${timeAgoGlobal(n.time)}</span>
+             </div>
+          </li>
+      `).join('');
+  }
+
+  function addNotification(icon, bg, color, title, desc) {
+      const notifs = JSON.parse(localStorage.getItem('cqg_notifications') || '[]');
+      notifs.unshift({
+          id: 'n_' + Date.now(),
+          icon, iconBg: bg, iconColor: color,
+          title, desc,
+          read: false,
+          time: new Date().toISOString()
+      });
+      localStorage.setItem('cqg_notifications', JSON.stringify(notifs.slice(0, 15))); // Keep last 15
+      renderNotifs();
+  }
+
+  function markAsRead(id) {
+      const notifs = JSON.parse(localStorage.getItem('cqg_notifications') || '[]');
+      const item = notifs.find(n => n.id === id);
+      if (item) item.read = true;
+      localStorage.setItem('cqg_notifications', JSON.stringify(notifs));
+      renderNotifs();
+  }
+
+  window.markAllRead = function(e) {
+      e.stopPropagation();
+      const notifs = JSON.parse(localStorage.getItem('cqg_notifications') || '[]');
+      notifs.forEach(n => n.read = true);
+      localStorage.setItem('cqg_notifications', JSON.stringify(notifs));
+      renderNotifs();
+  };
+
+  function timeAgoGlobal(dateStr) {
+      if (!dateStr) return 'now';
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins} mins ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} hours ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days} days ago`;
+  }
+
+  // Initial render
+  setTimeout(() => renderNotifs(), 100);
+
+</script>
+</body>
+</html>
